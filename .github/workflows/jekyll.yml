@@ -31,6 +31,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git for SHA-256
+        run: sudo git config --system init.defaultObjectFormat sha256
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Ruby
