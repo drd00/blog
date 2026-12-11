@@ -1,0 +1,34 @@
+---
+---
+
+// Theme variables: these must come before the import
+$base-font-size: 18px;      // Minima's default is 16px, which is small for long reads
+$base-line-height: 1.65;    // more space between lines
+$content-width: 760px;
+$base-font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
+@import "minima";
+
+.post-content {
+  max-width: 70ch;               // about 65–75 characters per line
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;     // stops long URLs or identifiers overflowing
+
+  p, li { text-wrap: pretty; }   // avoids a single word alone on the last line
+  p     { margin-bottom: 1.25em; }
+
+  h2, h3, h4 {
+    text-wrap: balance;          // evens out headings that wrap
+    line-height: 1.25;
+    margin-top: 2em;             // more space above a heading than below
+    margin-bottom: 0.5em;
+  }
+
+  code { font-size: 0.875em; }
+  pre {
+    font-size: 0.85em;
+    line-height: 1.5;
+    padding: 1em 1.25em;
+    overflow-x: auto;
+  }
+}

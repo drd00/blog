@@ -4,69 +4,106 @@ title: Providing confidentiality with encryption
 tags: [cryptography]
 ---
 
-Encryption is used to provide confidentiality in data exchanged between Alice and Bob in our example. The intended
-outcome is that no intermediate entity should be able to understand protected contents in the messages exchanged
-between Bob and Alice.
+Encryption provides confidentiality in protected data exchanged between Alice and Bob.
+The intended outcome of encryption is that no intermediate entity should be able to understand
+protected contents in the messages exchanged between Bob and Alice.
 
 There are broadly two categories of encryption:
 1. **Symmetric encryption**;
 2. **Asymmetric encryption**.
 
-When encrypting or decrypting data, a common concept is that of a *key*, which should be a random-looking value
+When encrypting or decrypting data, a common concept is that of a *key*: a random-looking value
 used to encrypt and/or decrypt message contents.
 
 # Symmetric encryption
-For symmetric encryption, a single secret key is used to encrypt and decrypt messages; given the secret key,
-plaintext (unencrypted, plain data) can be encrypted and ciphertext (already encrypted data) can be decrypted,
+With symmetric encryption, a client uses a single secret key for both encryption and decryption. Given the secret key,
+Bob or Alice can encrypt plaintext (unencrypted, plain data) or decrypt ciphertext (already encrypted data),
 provided the key used for encryption and decryption is identical.
 
 ## Symmetric encryption algorithm categories
-There are two categories of symmetric encryption algorithm which are relevant to us:
+There are two categories of algorithm for symmetric encryption which are relevant to us:
 1. **Block ciphers**;
 2. **Stream ciphers**.
 
 ### Block ciphers
-A *block cipher* takes a fixed-size block (often 128 bits) and a secret key, and outputs a fixed-sized encrypted
-output deterministically.When a block cipher is used on a plaintext block of size *N* bits, the output of the
-block cipher function is a corresponding ciphertext of size *N* bits. The most common block cipher in use today
-is the *Advanced Encryption Standard* (AES).
+A *block cipher* takes a fixed-size block and a secret key, and outputs a fixed-sized
+output deterministically.
+
+Using a block cipher on a plaintext block of size *n* bits, the output of the block cipher function
+is the corresponding ciphertext of size *n* bits. When using a block cipher on ciphertext with the
+same key, the output of the function is the corresponding plaintext of size *n* bits. 
+The most common block cipher in use today is the *Advanced Encryption Standard* (AES).
+
+A block cipher is a form of **permutation**; for a given key and plaintext, a block cipher can produce
+exactly one ciphertext: another arrangement of *n* bits.
+The function must also be invertible; given a ciphertext and the same key used for its encryption, 
+the block cipher can produce exactly the corresponding plaintext.
 
 Because block ciphers take fixed-size blocks as input, it's necessary to repeatedly apply the block cipher
-function on subsequent plaintext segments for inputs which exceed the block-size. For instance, if
-a message is 512 bits in length, it would be necessary to encrypt the first segment equal to the block size (for
-instance, let's assume this is 128 bits), and then the next 128 bits of plaintext, and so on, until all
-512 bits of plaintext have been encrypted.
+function on subsequent plaintext segments for inputs which exceed the block size. 
+If Bob wants to encrypt a 512-bit plaintext, he must start by encrypting the first segment equal to the
+block size (bits `0..n-1`, where `n` is the block size). For subsequent blocks, he must repeat this process until
+he has a 512-bit ciphertext.
 
-A good block cipher should be deterministic for a given block but not predictable. That is to say: a given
-input should always yield the same output from a block cipher function, but if even a single bit is flipped
-in the plaintext input, the output ciphertext should ideally look very different.
+A good block cipher is deterministic for a given block but not predictable; a given
+input should always yield the same output from a block cipher function. If a sender flips even a single bit in 
+the plaintext or ciphertext input, the output should look independent to what was output before the flip.
+
+![Block ciphers in their basic application](/assets/image/blockcipher-example.png)
 
 #### Block cipher modes
 The deterministic nature of block ciphers can present an issue, however, as repeatedly applying a block cipher
-to plaintext inputs naively can reveal patterns in the plaintext. For example, if the first 128 bits of plaintext
-were identical to the second 128 bits, applying the block cipher to the first block independently of the second
-block would yield two identical ciphertext blocks, so an observer could tell that those blocks must have been
-identical in the plaintext as well.
+to plaintext blocks can reveal patterns in the plaintext. A client treats each *n*-bit block of input as entirely 
+independent. 
 
-The naive application of a block cipher as I've discussed in these toy examples is referred to as using the
-block cipher in the *Electronic Codebook (ECB)* mode; each block is encrypted independently of previous blocks.
-One means of addressing this is to instead use the *Cipher Blockchaining (CBC)* mode. This introduces an
-*Initialization Vector (IV)*, which is a random-looking sequence of bits with length matching the cipher's
-block size (in AES, the IV is a 128-bit value). The IV must be known to both parties in the exchanges in order
-to encrypt or decrypt a message, but it can be sent in clear (unencrypted).
+For example, if bits `[0, n-1]` are identical to bits `[n, 2n-1]`, applying a block cipher
+independently on two identical plaintext blocks yields identical ciphertext blocks.
+An unintended observer therefore observes that these blocks must have been identical in the plaintext, even if
+the exact meaning of these ciphertext blocks is still obfuscated. Information surrounding what the data
+might represent therefore leaks, which is not desirable.
 
-For encryption, the IV is *XOR*'d (exclusive OR, a bitwise operation) with the first input block before
+We therefore consider how we can do better: that's where block cipher **modes** come in. 
+Using a block cipher to encrypt each block independently, as we've done thus far, is the 
+*Electronic Codebook (ECB)* mode. 
+
+Instead, we can use the *Cipher Block Chaining (CBC)* mode. This introduces an
+*Initialisation Vector (IV)*, which is a random-looking sequence of bits in length matching the cipher's
+block size. When using AES in CBC mode, for example, the IV is 128 bits. Both parties in the exchange must
+know the IV in order to encrypt or decrypt a message. When Bob would like to encrypt a message, he includes
+the IV he used in encryption (in cleartext) alongside the encrypted message content that he sends.
+Provided Alice possesses the same secret key, she can use the secret key and the IV which Bob sent to
+decrypt the ciphertext.
+If Alice would like to send an encrypted message back to Bob, she can herself generate an IV and use it
+for encryption. When she sends the encrypted message content to Bob, she includes the IV alongside 
+the encrypted message content, so that Bob can decrypt that message.
+
+For encryption, the IV is **exclusive OR**'d (*XOR*) with the first input block before
 passing through the AES function. For subsequent blocks, the encrypted output of the previous block
 (which, in case of AES, is likewise 128 bits) is then XOR'd with the input for the current block.
-For decryption, this process is effectively reversed: AES is used first for decryption, and then XOR'd
-with the IV or previous ciphertext block, and so on. This means that repeated plaintext blocks result 
-in different ciphertext blocks, so patterns in the plaintext can no longer leak in the ciphertext.
+For decryption, this process is effectively reversed: the client uses AES first to decrypt the block, 
+and this is then XOR'd with the IV or previous ciphertext block. This means that repeated plaintext
+blocks result in different ciphertext blocks, so patterns in the plaintext cannot leak in the ciphertext.
+
+![Using AES in CBC mode](/assets/image/cbc-enc-dec-tikz.png)
+
+Sending the IV in cleartext is not problematic, but it is important that the IV value be unpredictable,
+and that it is different for each message in an exchange. Never re-use an IV; it functions as a kind of
+"number used once" (nonce), which is a common concept in cryptography.
 
 #### Input size and padding
-Another consideration when using a block cipher is that it is quite likely that a given plaintext message
-has a length which is not evenly divisible by the block size. In this case, the plaintext input must be
-padded such that it can be split into equal-sized blocks for encryption. This padding can then be removed
-after decryption.
+Another consideration when using a block cipher is that it is likely that a given plaintext message
+has a length which is not evenly divisible by the block size. In this case, the encrypting client must "pad"
+the plaintext (append extra bits) until it is evenly divisible by the block size. The decrypting client can
+then remove this padding after decryption, provided it is clear where padding starts and ends.
+
+The *Public-Key Cryptography Standards* (PKCS) is a set of specifications pertinent to cryptography which
+have been widely adopted. It defines a common padding scheme in [PKCS#7](https://en.wikipedia.org/wiki/PKCS_7):
+1. Calculate the number of bytes necessary for padding, *p*.
+2. For each byte appended in padding, its value must be equal to *p*.
+
+For example, imagine that Bob must append four padding bytes to his plaintext so that it is evenly divisible by the block size for encryption.
+In this case, he must set all padding bytes all bytes to this value, 8-bit integer 4. Bob therefore appends the following bytes to his plaintext:
+`0b0100`, `0b0100`, `0b0100`, `0b0100` (where `0b0100` is the binary integer representation of 4, each with leading zeroes to match eight bits per byte).
 
 ### Stream ciphers
 

@@ -3,3 +3,8 @@ _site
 .jekyll-cache
 .jekyll-metadata
 vendor
+node_modules/
+# Vale downloads packages into .github/styles; keep only our own style and vocab
+.github/styles/*
+!.github/styles/Blog/
+!.github/styles/config/

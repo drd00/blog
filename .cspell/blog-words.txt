@@ -1,0 +1,12 @@
+# Words this blog uses that aren't in cspell's dictionaries, one per line.
+# Case doesn't matter. VS Code's "Add to workspace dictionary" appends here.
+baseurl
+frontmatter
+Jekyll
+KaTeX
+kramdown
+MathJax
+minima
+permalink
+permalinks
+Sass

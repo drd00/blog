@@ -1,0 +1,7 @@
+# Long sentences are the commonest cause of hard-to-follow explanations.
+extends: occurrence
+message: "Sentence has more than 30 words. Try splitting it."
+level: suggestion
+scope: sentence
+max: 30
+token: \b(\w+)\b

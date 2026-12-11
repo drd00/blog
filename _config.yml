@@ -13,15 +13,17 @@
 # https://learnxinyminutes.com/docs/yaml/
 #
 # Site settings
-# These are used to personalize your new site. If you look in the HTML files,
+# These are used to personalise your new site. If you look in the HTML files,
 # you will see them accessed via {{ site.title }}, {{ site.email }}, and so on.
 # You can create any custom variable you would like, and they will be accessible
 # in the templates via {{ site.myvariable }}.
 
+# cSpell: ignore dohertd
+
 title: Daniel Doherty's Blog
 email: dohertd3@tcd.ie
 description: >- # this means to ignore newlines until "baseurl:"
-  Hello. This is my technical blog, where I intend to discuss my
+  This is my technical blog, where I intend to discuss my
   understanding of various technical topics as I learn about them.
   My intention is that this be a learning tool for myself as much
   as it is for others, publishing the easiest to digest explanations
@@ -44,14 +46,21 @@ plugins:
 # Excluded items can be processed by explicitly listing the directories or
 # their entries' file path in the `include:` list.
 #
-# exclude:
-#   - .sass-cache/
-#   - .jekyll-cache/
-#   - gemfiles/
-#   - Gemfile
-#   - Gemfile.lock
-#   - node_modules/
-#   - vendor/bundle/
-#   - vendor/cache/
-#   - vendor/gems/
-#   - vendor/ruby/
+exclude:
+  - .sass-cache/
+  - .jekyll-cache/
+  - gemfiles/
+  - Gemfile
+  - Gemfile.lock
+  - node_modules/
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
+  - package.json
+  - package-lock.json
+
+# new clone: npm install
+# spell check: npm run spell
+# style check: npm run style
+# spell first, then style: npm run check

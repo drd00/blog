@@ -1,0 +1,14 @@
+{
+  "name": "blog-prose-checks",
+  "private": true,
+  "description": "Spelling and style checks for the blog's posts. Not part of the Jekyll build.",
+  "scripts": {
+    "spell": "cspell --no-progress --show-suggestions",
+    "style": "vale _posts",
+    "check": "npm run spell && npm run style"
+  },
+  "devDependencies": {
+    "@cspell/dict-en-gb-ise": "^1.0.38",
+    "cspell": "^10.7.0"
+  }
+}

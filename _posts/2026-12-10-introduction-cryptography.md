@@ -12,10 +12,10 @@ such as *Transport Layer Security* (TLS). However, the burden of understanding n
 implementation can be left to cryptographers and other specialists in the field.
 
 That leads me to an early preface: do not implement cryptographic primitives or protocols from scratch in the
-applications you write. Its been my philosophy for quite some time that there is perhaps no better way
-to learn about technical topics than to get your hands dirty and implement a relevant project yourself, and
+applications you write. It's been my philosophy for some time that there is perhaps no better way
+to learn about technical topics than to get your hands dirty. Implement a relevant project yourself,
 that still holds here. By all means, take on projects in an attempt to deepen your understanding. But tread
-with caution when it comes to publishing your work for general use: cryptography is an area where practical
+with caution when it comes to publishing your work for general use. Cryptography is an area where practical
 implementations should almost without exception be left for experts in the field.
 
 As an aside, beyond this: as with any technical subject, I highly encourage those reading to think deeply as

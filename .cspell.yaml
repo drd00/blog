@@ -1,0 +1,73 @@
+# CSpell: spelling in British English (-ise), for posts and YAML.
+# Used by the VS Code "Code Spell Checker" extension and by `npm run spell`.
+version: "0.2"
+language: en-GB
+import:
+  - "@cspell/dict-en-gb-ise/cspell-ext.json"
+  # US spellings that technical dictionaries would otherwise let through
+  - "./.cspell/us-spellings.yaml"
+
+# What `npm run spell` checks
+files:
+  - "_posts/**/*.{md,markdown}"
+  - "_drafts/**/*.{md,markdown}"
+  - "*.{md,markdown}"
+  - "_data/**/*.{yml,yaml}"
+  - "_config.yml"
+ignorePaths:
+  - "_site/**"
+  - "vendor/**"
+  - "node_modules/**"
+  - ".jekyll-cache/**"
+  - "Gemfile.lock"
+  - "package-lock.json"
+
+dictionaryDefinitions:
+  # Your own words. VS Code's "Add to workspace dictionary" writes here.
+  - name: blog-words
+    path: ./.cspell/blog-words.txt
+    addWords: true
+
+dictionaries:
+  - blog-words
+  # Machine learning terms (softmax, logits, ...), bundled with cspell
+  - data-science
+  - data-science-models
+  - data-science-tools
+
+# Skip things in posts that aren't prose
+ignoreRegExpList:
+  - markdown-code
+  - jekyll-liquid
+  - maths
+  - kramdown-attributes
+
+languageSettings:
+  # In YAML, check values (titles, descriptions) but not keys like math_engine
+  - languageId: yaml
+    ignoreRegExpList:
+      - yaml-keys
+
+patterns:
+  # ``` or ~~~ fenced blocks, then `inline code`
+  - name: markdown-code
+    pattern:
+      - "/^[ \\t]*(`{3,}|~{3,})[^\\n]*\\n[\\s\\S]*?^[ \\t]*\\1[ \\t]*$/gm"
+      - "/`[^`\\n]+`/g"
+  # {% highlight %}...{% endhighlight %}, {% raw %}...{% endraw %}, {% tags %}, {{ output }}
+  - name: jekyll-liquid
+    pattern:
+      - "/\\{%-?\\s*(highlight|raw)\\b[\\s\\S]*?\\{%-?\\s*end\\1\\s*-?%\\}/g"
+      - "/\\{%[\\s\\S]*?%\\}/g"
+      - "/\\{\\{[\\s\\S]*?\\}\\}/g"
+  # $$...$$ (kramdown/MathJax/KaTeX), \( ... \) and \[ ... \]
+  - name: maths
+    pattern:
+      - "/\\$\\$[\\s\\S]*?\\$\\$/g"
+      - "/\\\\\\([\\s\\S]*?\\\\\\)/g"
+      - "/\\\\\\[[\\s\\S]*?\\\\\\]/g"
+  # {: .class #id key="value"}
+  - name: kramdown-attributes
+    pattern: "/\\{:[^}\\n]*\\}/g"
+  - name: yaml-keys
+    pattern: "/^[ \\t]*(?:-[ \\t]+)?[\\w.-]+(?=:(?:[ \\t]|$))/gm"

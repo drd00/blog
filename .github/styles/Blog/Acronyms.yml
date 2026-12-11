@@ -1,0 +1,36 @@
+# Spell out an acronym the first time it appears, e.g. "least recently used (LRU)".
+# Any use of the acronym in brackets counts as the definition.
+# Add acronyms your readers already know to the exceptions.
+extends: conditional
+message: "Spell out '%s' the first time you use it, for example 'least recently used (LRU)'."
+level: suggestion
+ignorecase: false
+first: '\b[A-Z]{3,5}(?=s?\b)'
+second: '\(([A-Z]{3,5})s?\)'
+exceptions:
+  - API
+  - ASCII
+  - CPU
+  - CSS
+  - CSV
+  - DNS
+  - GPU
+  - GUI
+  - HTML
+  - HTTP
+  - HTTPS
+  - IDE
+  - JSON
+  - PDF
+  - RAM
+  - REST
+  - SQL
+  - SSH
+  - TCP
+  - TODO
+  - UDP
+  - URL
+  - USB
+  - UTF
+  - XML
+  - YAML

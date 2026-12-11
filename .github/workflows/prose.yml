@@ -1,0 +1,45 @@
+# Checks spelling (fails on any unknown word) and style (fails only on
+# error-level alerts) whenever posts or the checker config change.
+name: Prose checks
+
+on:
+  push:
+    paths:
+      - "**/*.md"
+      - "**/*.markdown"
+      - "_data/**"
+      - "_config.yml"
+      - ".cspell.yaml"
+      - ".cspell/**"
+      - ".vale.ini"
+      - ".github/styles/**"
+      - ".github/workflows/prose.yml"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  spelling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run spell
+
+  style:
+    runs-on: ubuntu-latest
+    env:
+      VALE_VERSION: 3.30.0
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Vale
+        run: |
+          curl -sSfL "https://github.com/vale-cli/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" vale
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: vale sync
+      # Shows warnings and errors in the log; exits non-zero only on errors
+      - run: vale --minAlertLevel=warning _posts

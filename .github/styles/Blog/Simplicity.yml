@@ -1,0 +1,17 @@
+# Words that tell a reader who is stuck that it should have been easy.
+extends: existence
+message: "'%s' can make a stuck reader feel worse. Cut it, or show why it's easy."
+level: warning
+ignorecase: true
+tokens:
+  - simply
+  - obviously
+  - of course
+  - trivially
+  - trivial
+  - just(?!-in-time| as| like| in case| before| after| enough)
+  - everyone knows
+  - needless to say
+  - it is easy to see
+  - it's easy to see
+  - straightforward(?:ly)?
