@@ -49,7 +49,7 @@ A good block cipher is deterministic for a given block but not predictable; a gi
 input should always yield the same output from a block cipher function. If a sender flips even a single bit in 
 the plaintext or ciphertext input, the output should look independent to what was output before the flip.
 
-![Block ciphers in their basic application](/assets/image/blockcipher-example.png)
+![Block ciphers in their basic application]({{ "/assets/image/blockcipher-example.png" | relative_url }})
 
 #### Block cipher modes
 The deterministic nature of block ciphers can present an issue, however, as repeatedly applying a block cipher
@@ -84,7 +84,7 @@ For decryption, this process is effectively reversed: the client uses AES first 
 and this is then XOR'd with the IV or previous ciphertext block. This means that repeated plaintext
 blocks result in different ciphertext blocks, so patterns in the plaintext cannot leak in the ciphertext.
 
-![Using AES in CBC mode](/assets/image/cbc-enc-dec-tikz.png)
+![Using AES in CBC mode]({{ "/assets/image/cbc-enc-dec-tikz.png" | relative_url }})
 
 Sending the IV in cleartext is not problematic, but it is important that the IV value be unpredictable,
 and that it is different for each message in an exchange. Never re-use an IV; it functions as a kind of
